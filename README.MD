@@ -1,4 +1,4 @@
-# Smtp Router - v2.7.0
+# Smtp Router - v2.8.0
 [![nuget](https://img.shields.io/nuget/v/SmtpRouter.svg)](https://www.nuget.org/packages/SmtpRouter/) 
 ![GitHub release](https://img.shields.io/github/release/diassoft/SmtpRouter.svg)
 ![NuGet](https://img.shields.io/nuget/dt/SmtpRouter.svg)
@@ -21,6 +21,7 @@ Major Version 2 include the following features:
 
 | Feature | Version |
 | :--- | :--- |
+| Added functionality to disable saving message in the Sent Folder | 2.8.0 |
 | Added functionality to Accept messages from certain IP Addresses only | 2.7.0 |
 | Added functionality to Reject messages from certain IP Addresses | 2.7.0 |
 | Changed Headers to Custom Headers (`X-SM-Received` and `X-SM-SentBy`) | 2.6.0 |

@@ -4,6 +4,7 @@ using SmtpServer;
 using SmtpServer.Mail;
 using SmtpServer.Storage;
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -43,9 +44,10 @@ namespace SMTPRouter
         /// </summary>
         /// <param name="context">The context information</param>
         /// <param name="transaction">The transaction</param>
+        /// <param name="buffer">The buffer that contains the message content.</param>
         /// <param name="cancellationToken">The cancellation token</param>
         /// <returns></returns>
-        public override Task<SmtpServer.Protocol.SmtpResponse> SaveAsync(ISessionContext context, IMessageTransaction transaction, CancellationToken cancellationToken)
+        public override Task<SmtpServer.Protocol.SmtpResponse> SaveAsync(ISessionContext context, IMessageTransaction transaction, ReadOnlySequence<byte> buffer, CancellationToken cancellationToken)
         {
             // The Routable Message
             RoutableMessage routableMessage = new RoutableMessage();
@@ -55,20 +57,24 @@ namespace SMTPRouter
             {
 
                 // Retrieve the Mail From
-                routableMessage.MailFrom = new MailboxAddress(string.Format("{0}@{1}",
-                                                              transaction.From.User,
-                                                              transaction.From.Host));
+                routableMessage.MailFrom = MailboxAddress.Parse(string.Format("{0}@{1}",
+                                                                transaction.From.User,
+                                                                transaction.From.Host));
 
                 // Retrieve the Mail To
                 foreach (var mailTo in transaction.To)
-                    routableMessage.Recipients.Add(new MailboxAddress($"{mailTo.User}@{mailTo.Host}"));
+                    routableMessage.Recipients.Add(MailboxAddress.Parse($"{mailTo.User}@{mailTo.Host}"));
 
                 // Gets the Message Contents and parse it to a MimeMessage
-                var textMessage = (ITextMessage)transaction.Message;
-                routableMessage.Message = MimeKit.MimeMessage.Load(textMessage.Content);
+                Stream messageStream = new MemoryStream(buffer.ToArray());
+                routableMessage.Message = MimeKit.MimeMessage.Load(messageStream, cancellationToken);
 
                 // Retrieve information for the ReceivedBy header
-                var sourceIpAddress = ((IPEndPoint)context.RemoteEndPoint).Address.ToString();
+                var sourceIpAddress = "";
+                if (context.Properties.ContainsKey("EndpointListener:RemoteEndPoint"))
+                {
+                    sourceIpAddress = ((IPEndPoint)context.Properties["EndpointListener:RemoteEndPoint"]).Address.ToString();
+                }
                 var machineIpAddress = GetLocalIP();
                 var machineHostName = System.Net.Dns.GetHostName();
 
@@ -91,7 +97,7 @@ namespace SMTPRouter
             {
                 // Notify listener
                 MessageReceivedWithErrors?.Invoke(this, new MessageErrorEventArgs(routableMessage, e));
-                
+
                 // Something failed
                 return Task.FromResult(SmtpServer.Protocol.SmtpResponse.TransactionFailed);
             }
@@ -113,7 +119,7 @@ namespace SMTPRouter
             {
                 socket.Connect("8.8.8.8", 65530);
                 var endPoint = socket.LocalEndPoint as IPEndPoint;
-                
+
                 return endPoint.Address.ToString();
             }
         }

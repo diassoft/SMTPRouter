@@ -40,7 +40,7 @@ namespace SMTPRouter.Models
         public override bool Match(RoutableMessage routableMessage)
         {
             if (!String.IsNullOrEmpty(ReplaceMailFromAddress))
-                routableMessage.MailFrom = new MailboxAddress(ReplaceMailFromAddress);
+                routableMessage.MailFrom = MailboxAddress.Parse(ReplaceMailFromAddress);
 
             return true;
         }

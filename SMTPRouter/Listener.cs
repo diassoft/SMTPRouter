@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SmtpServer;
+using SmtpServer.ComponentModel;
 
 namespace SMTPRouter
 {
@@ -92,7 +93,7 @@ namespace SMTPRouter
         /// <summary>
         /// Event triggered when an SMTP Command is executing
         /// </summary>
-        public event EventHandler<SmtpCommandExecutingEventArgs> SessionCommandExecuting;
+        public event EventHandler<SmtpCommandEventArgs> SessionCommandExecuting;
 
         #endregion Events
 
@@ -148,6 +149,7 @@ namespace SMTPRouter
         {
             // Parameters for the SMTP Server
             ISmtpServerOptions options;
+            ServiceProvider provider;
 
             // Setup the MessageStore
             SmtpMessageStore smtpMessageStore = new SmtpMessageStore();
@@ -162,24 +164,32 @@ namespace SMTPRouter
 
                 options = new SmtpServerOptionsBuilder().ServerName(this.ServerName)
                                                         .Port(this.Ports)
-                                                        .AllowUnsecureAuthentication(!this.UseSSL)
-                                                        .AuthenticationRequired(true)
-                                                        .MessageStore(smtpMessageStore)
-                                                        .UserAuthenticator(smtpAuthenticator)
+                                                        .Endpoint(builder =>
+                                                          builder
+                                                            .AllowUnsecureAuthentication(!this.UseSSL)
+                                                            .AuthenticationRequired(true)
+                                                        )
                                                         .Build();
+                provider = new ServiceProvider();
+                provider.Add(smtpAuthenticator);
+                provider.Add(smtpMessageStore);
             }
             else
             {
                 options = new SmtpServerOptionsBuilder().ServerName(this.ServerName)
                                                         .Port(this.Ports)
-                                                        .AllowUnsecureAuthentication(!this.UseSSL)
-                                                        .AuthenticationRequired(false)
-                                                        .MessageStore(smtpMessageStore)
+                                                        .Endpoint(builder =>
+                                                          builder
+                                                            .AllowUnsecureAuthentication(!this.UseSSL)
+                                                            .AuthenticationRequired(false)
+                                                        )
                                                         .Build();
+                provider = new ServiceProvider();
+                provider.Add(smtpMessageStore);
             }
 
             // Initialize the SMTP Server
-            Server = new SmtpServer.SmtpServer(options);
+            Server = new SmtpServer.SmtpServer(options, provider);
 
             // Hook the events
             Server.SessionCreated += Server_OnSessionCreated;
@@ -209,7 +219,7 @@ namespace SMTPRouter
             MessageReceivedWithErrors?.Invoke(sender, e);
         }
 
-        private void ServerSession_OnCommandExecuting(object sender, SmtpCommandExecutingEventArgs e)
+        private void ServerSession_OnCommandExecuting(object sender, SmtpCommandEventArgs e)
         {
             // Trigger the Session Command Executing event for the Listener
             SessionCommandExecuting?.Invoke(sender, e);
