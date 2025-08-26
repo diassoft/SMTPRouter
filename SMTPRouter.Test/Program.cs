@@ -355,7 +355,7 @@ namespace SMTPRouter.Test
             Console.WriteLine("SMTP Session Completed");
         }
 
-        private static void Server_SessionCommandExecuting(object sender, SmtpServer.SmtpCommandExecutingEventArgs e)
+        private static void Server_SessionCommandExecuting(object sender, SmtpServer.SmtpCommandEventArgs e)
         {
             Console.WriteLine("SMTP Session Command Executing...");
             Console.WriteLine($"     {e.Command.ToString()}");
@@ -440,8 +440,8 @@ namespace SMTPRouter.Test
         private static void SendEmail(string from, string to, int number)
         {
             MimeMessage message = new MimeMessage();
-            message.From.Add(new MailboxAddress(from));
-            message.To.Add(new MailboxAddress(to));
+            message.From.Add(MailboxAddress.Parse(from));
+            message.To.Add(MailboxAddress.Parse(to));
 
             BodyBuilder builder = new BodyBuilder();
             builder.TextBody = $"Hey User, this is just a test; Number {number}";
@@ -502,13 +502,13 @@ namespace SMTPRouter.Test
         private static void SendEmailBcc(string from, List<string> bccRecipients, List<string> toHeader, int number)
         {
             MimeMessage message = new MimeMessage();
-            message.From.Add(new MailboxAddress(from));
+            message.From.Add(MailboxAddress.Parse(from));
 
             foreach (var mailTo in toHeader)
-                message.To.Add(new MailboxAddress(mailTo));
+                message.To.Add(MailboxAddress.Parse(mailTo));
 
             foreach (var mailTo in bccRecipients)
-                message.Bcc.Add(new MailboxAddress(mailTo));
+                message.Bcc.Add(MailboxAddress.Parse(mailTo));
 
             BodyBuilder builder = new BodyBuilder();
             builder.TextBody = $"Hey User, this is just a test; Number {number}";
@@ -523,9 +523,9 @@ namespace SMTPRouter.Test
 
                 List<MailboxAddress> mailboxAddresses = new List<MailboxAddress>();
                 foreach (var mailTo in bccRecipients)
-                    mailboxAddresses.Add(new MailboxAddress(mailTo));
+                    mailboxAddresses.Add(MailboxAddress.Parse(mailTo));
 
-                smtpClient.Send(message, new MailboxAddress(from), mailboxAddresses);
+                smtpClient.Send(message, MailboxAddress.Parse(from), mailboxAddresses);
 
                 smtpClient.Disconnect(true);
 
@@ -543,10 +543,10 @@ namespace SMTPRouter.Test
         private static void SendEmailTweakHeader(string from, List<string> recipients, List<string> recipientsOnHeader, int number)
         {
             MimeMessage message = new MimeMessage();
-            message.From.Add(new MailboxAddress(from));
+            message.From.Add(MailboxAddress.Parse(from));
 
             foreach (var mailTo in recipientsOnHeader)
-                message.To.Add(new MailboxAddress(mailTo));
+                message.To.Add(MailboxAddress.Parse(mailTo));
 
             BodyBuilder builder = new BodyBuilder();
             builder.TextBody = $"Hey User, this is just a test; Number {number}";
@@ -561,9 +561,9 @@ namespace SMTPRouter.Test
 
                 List<MailboxAddress> mailboxAddresses = new List<MailboxAddress>();
                 foreach (var mailTo in recipients)
-                    mailboxAddresses.Add(new MailboxAddress(mailTo));
+                    mailboxAddresses.Add(MailboxAddress.Parse(mailTo));
 
-                smtpClient.Send(message, new MailboxAddress(from), mailboxAddresses);
+                smtpClient.Send(message, MailboxAddress.Parse(from), mailboxAddresses);
 
                 smtpClient.Disconnect(true);
             }
@@ -579,8 +579,8 @@ namespace SMTPRouter.Test
         private static void SendEmailTweakHeader(string from, string to, string toHeader, int number)
         {
             MimeMessage message = new MimeMessage();
-            message.From.Add(new MailboxAddress(from));
-            message.To.Add(new MailboxAddress(to));
+            message.From.Add(MailboxAddress.Parse(from));
+            message.To.Add(MailboxAddress.Parse(to));
 
             BodyBuilder builder = new BodyBuilder();
             builder.TextBody = $"Hey User, this is just a test; Number {number}";
@@ -593,7 +593,7 @@ namespace SMTPRouter.Test
                 SmtpClient smtpClient = new SmtpClient();
                 smtpClient.Connect("localhost", 25, MailKit.Security.SecureSocketOptions.Auto);
 
-                smtpClient.Send(message, new MailboxAddress(from), new List<MailboxAddress>() { new MailboxAddress(toHeader) });
+                smtpClient.Send(message, MailboxAddress.Parse(from), new List<MailboxAddress>() { MailboxAddress.Parse(toHeader) });
 
                 smtpClient.Disconnect(true);
 
@@ -610,8 +610,8 @@ namespace SMTPRouter.Test
         private static void SendGmail()
         {
             MimeMessage m = new MimeMessage();
-            m.From.Add(new MailboxAddress(Smtp_Gmail_User));
-            m.To.Add(new MailboxAddress(Smtp_Gmail_User));
+            m.From.Add(MailboxAddress.Parse(Smtp_Gmail_User));
+            m.To.Add(MailboxAddress.Parse(Smtp_Gmail_User));
             m.Subject = "Routed Mesage";
 
             BodyBuilder bodyBuilder = new BodyBuilder();
@@ -626,11 +626,11 @@ namespace SMTPRouter.Test
 
             List<MailboxAddress> mailboxAddresses = new List<MailboxAddress>()
             {
-                new MailboxAddress(Smtp_Gmail_User),
-                new MailboxAddress(Smtp_Gmail_User),
+                MailboxAddress.Parse(Smtp_Gmail_User),
+                MailboxAddress.Parse(Smtp_Gmail_User),
             };
 
-            smtpClient.Send(m, new MailboxAddress(Smtp_Gmail_User), mailboxAddresses);
+            smtpClient.Send(m, MailboxAddress.Parse(Smtp_Gmail_User), mailboxAddresses);
 
             smtpClient.Disconnect(true);
 
@@ -639,8 +639,8 @@ namespace SMTPRouter.Test
         private static void WriteMessageToFile()
         {
             MimeMessage message = new MimeMessage();
-            message.From.Add(new MailboxAddress(Smtp_Gmail_User));
-            message.To.Add(new MailboxAddress(Smtp_Gmail_User));
+            message.From.Add(MailboxAddress.Parse(Smtp_Gmail_User));
+            message.To.Add(MailboxAddress.Parse(Smtp_Gmail_User));
             message.Subject = "Message Written to File";
 
             BodyBuilder bodyBuilder = new BodyBuilder();

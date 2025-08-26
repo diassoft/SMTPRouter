@@ -73,6 +73,8 @@ namespace SMTPRouter
                 return System.IO.Path.Combine(SentFolder, dateTime.ToString("yyyy-MM-dd"));
             else if (GroupingOption == FileGroupingOptions.GroupByDateAndHour)
                 return System.IO.Path.Combine(SentFolder, dateTime.ToString("yyyy-MM-dd HH") + "00");
+            else if (GroupingOption == FileGroupingOptions.SaveNoFile)
+                return "";
             else
                 return SentFolder;
         }

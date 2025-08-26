@@ -248,8 +248,8 @@ namespace SMTPRouter
         public Router(string queueName, string queuePath)
         {
             // Remove Blank Spaces
-            QueueName = queueName.Replace(" ", "");
-            QueuePath = queuePath.Replace(" ", "");
+            QueueName = queueName;//.Replace(" ", "");
+            QueuePath = queuePath;//.Replace(" ", "");
 
             if (string.IsNullOrWhiteSpace(QueueName))
                 throw new ArgumentNullException(nameof(queueName), $"'{nameof(queueName)}' cannot be empty or blank");
@@ -737,7 +737,7 @@ namespace SMTPRouter
 
                             // Create folder to store sent files
                             string SentFolder = smtpConfiguration.Folders.SentFolderWithGroupingOptions(routableMessage.CreationDateTime);
-                            if (!Directory.Exists(SentFolder)) Directory.CreateDirectory(SentFolder);
+                            if (SentFolder != "" && !Directory.Exists(SentFolder)) Directory.CreateDirectory(SentFolder);
 
                             // Sends the message with the active connection
                             bool messageSent = false;
@@ -760,8 +760,13 @@ namespace SMTPRouter
                                         {
                                             messageSent = true;
 
-                                            // Move file to the sent folder
-                                            File.Move(routableMessage.FileName, Path.Combine(SentFolder, Path.GetFileName(routableMessage.FileName)));
+                                            if (SentFolder != "")
+                                            {
+                                                // Move file to the sent folder
+                                                File.Move(routableMessage.FileName, Path.Combine(SentFolder, Path.GetFileName(routableMessage.FileName)));
+                                            }
+                                            // Delete the sent file
+                                            File.Delete(routableMessage.FileName);
 
                                             // Notify that a message has been sent
                                             MessageSentSuccessfully?.Invoke(this, new MessageEventArgs(routableMessage));

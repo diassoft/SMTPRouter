@@ -212,6 +212,10 @@ namespace SMTPRouter.Models
         /// <summary>
         /// All files will be saved on a folder per day and hour
         /// </summary>
-        GroupByDateAndHour = 2
+        GroupByDateAndHour = 2,
+        /// <summary>
+        /// No file will be saved
+        /// </summary>
+        SaveNoFile = 3
     }
 }
